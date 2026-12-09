@@ -58,24 +58,56 @@ Set the working directory to the project folder, then run in order:
 - Every random step uses `set.seed(2291352)`.
 
 ## 5. Repository Organization
-```
-project2/
-  README.md
-  data/arraez_data.csv
-  01_eda_redundancy.R
-  02_cleaning.R
-  ...
-  figures/
+
+The repository is organized into the following folders and files:
+
+```text
+Modeling-How-to-Pitch-to-MLB-Batters/
+│
+├── Data/
+│   └── Contains the datasets used for the analysis.
+│
+├── Images/
+│   └── Contains images and visualizations used in the project.
+│
+├── Presentation/
+│   └── Contains the project presentation.
+│
+├── R Code/
+│   └── Contains the R scripts used for data analysis, model fitting,
+│       tuning, and evaluation.
+│
+└── README.md
+    └── Project overview, methodology, results, and documentation.
 ```
 
 ## 6. Results Summary
-[Table of test AUC, sensitivity and specificity for each model, and one sentence on what it means.]
+
+All models were evaluated on the same 1,016-pitch test set. The random forest performed best overall, achieving an AUC of **0.887**, compared with approximately 0.85 for the logistic models with an interaction and 0.83 without one.
+
+| Model | Test AUC | Sensitivity | Specificity |
+|---|---:|---:|---:|
+| Random Forest | **0.887** | 85% | 79% |
+| Logistic (MLE) + Interaction | 0.853 | 89% | 71% |
+| Lasso + Interaction | 0.855 | 90% | 70% |
+| Ridge + Interaction | 0.849 | 90% | 70% |
+| Logistic (MLE) | 0.833 | 90% | 68% |
+| Lasso | 0.834 | 91% | 70% |
+| Ridge | 0.833 | 88% | 71% |
+
+The random forest was the strongest predictive model, correctly distinguishing positive and negative pitch outcomes better than the other models. Adding a zone x strikes interaction improved the AUC of all three logistic models, from approximately 0.83 to 0.85. However, lasso and ridge regularization made relatively little difference in predictive performance.
+
+Variable importance from the random forest and coefficients from the lasso model both identified **pitch location (zone) and strike count** as the most important predictors. The interaction between these variables was also important. In particular, pitches in the strike zone were more likely to produce negative outcomes for Arraez when he had zero strikes. With two strikes, however, the batter's odds of a neutral or positive outcome increased substantially for pitches in the strike zone.
+
+The final interpretable logistic regression model, selected using BIC, included zone, strikes, and their interaction. No additional predictors improved the model according to BIC. Pitch speed, spin, and movement did not provide enough additional explanatory value to justify including them.
+
+**Overall, the results suggest that pitch location and the current strike count are the most useful factors for understanding outcomes against Luis Arraez.** The random forest is the best choice for prediction, while the simpler logistic regression model and its heatmap provide useful guidance for understanding how pitching strategy should change depending on the count.
 
 ## 7. Limitations
 - One batter only (about 5,000 pitches)
 - Random split by pitch, so pitches from the same at-bat can be in both train and test
 - Cutoffs for sensitivity and specificity were chosen on the test set
-- Association, not causation
+- There are only 2 possible outcomes this means a home run, a very good outcome for the batter, and taking a ball, a minor good outcome for the batter are but into the same category. This is part of the reason pitches inside the zone were so good for the pitcher. 
 
 ## 8. Use of Generative AI
-I used Generative AI for: Help with the creating the heatmap,  debugging errors, some LaTeX slide formatting, creating ROC curve graphs with optimal pi star labeled, and creating predictor variable correlation plots. All analysis decisions and final code were reviewed and run by me.
+I used Generative AI for: Help with the creating the heatmap,  debugging errors, some LaTeX slide formatting, creating ROC curve graphs with optimal pi star labeled, creating predictor variable correlation plots, and the creation of this README. All analysis decisions and final code were reviewed and run by me.
